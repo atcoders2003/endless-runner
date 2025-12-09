@@ -155,7 +155,7 @@ export class MenuScene extends Phaser.Scene {
     ];
 
     const shipGridStartX = this.gameWidth / 2;
-    const shipGridStartY = contentY + 90;
+    const shipGridStartY = contentY + 150;
     const shipCardWidth = 100;
     const shipCardHeight = 170;
     const shipSpacingX = 130;
@@ -174,8 +174,7 @@ export class MenuScene extends Phaser.Scene {
       cardBg.setVisible(false);
 
       // Draw modern spaceship
-      this.drawModernSpaceship(shipX, shipY - 30, i, isUnlocked, cardBg.setVisible(false));
-      const shipGraphic = this.add.graphics();
+      const shipGraphic = this.drawModernSpaceship(shipX, shipY - 30, i, isUnlocked);
       shipGraphic.setVisible(false);
 
       // Ship name
@@ -215,7 +214,7 @@ export class MenuScene extends Phaser.Scene {
         buyBtn.on('pointerover', () => buyBtn.setScale(1.05));
         buyBtn.on('pointerout', () => buyBtn.setScale(1));
 
-        shopItems.push(cardBg, nameText, buyBtn, buyText);
+        shopItems.push(cardBg, shipGraphic, nameText, buyBtn, buyText);
       } else {
         const ownedBg = this.add.rectangle(shipX, shipY + 48, 90, 25, 0x00aa00);
         ownedBg.setInteractive({ useHandCursor: true });
@@ -240,14 +239,14 @@ export class MenuScene extends Phaser.Scene {
         ownedBg.on('pointerover', () => ownedBg.setScale(1.05));
         ownedBg.on('pointerout', () => ownedBg.setScale(1));
 
-        shopItems.push(cardBg, nameText, ownedBg, ownedText);
+        shopItems.push(cardBg, shipGraphic, nameText, ownedBg, ownedText);
       }
     }
 
     // SHIELDS (hidden by default)
     const shieldCost = 100;
     const shieldX = this.gameWidth / 2;
-    const shieldY = contentY + 330;
+    const shieldY = contentY + 380;
 
     const shieldCardBg = this.add.rectangle(shieldX, shieldY, 110, 140, 0x1a1a2e);
     shieldCardBg.setStrokeStyle(2, 0x00ff88);
@@ -320,7 +319,7 @@ export class MenuScene extends Phaser.Scene {
     });
   }
 
-  drawModernSpaceship(x, y, designIndex, isUnlocked, visibility) {
+  drawModernSpaceship(x, y, designIndex, isUnlocked) {
     const graphics = this.make.graphics({ x, y, add: true });
     graphics.setDepth(8);
     graphics.setAlpha(isUnlocked ? 1 : 0.6);
@@ -335,6 +334,8 @@ export class MenuScene extends Phaser.Scene {
     } else if (designIndex === 3) {
       this.drawQuantumShipShop(graphics);
     }
+    
+    return graphics;
   }
 
   drawClassicFighterShop(g) {
