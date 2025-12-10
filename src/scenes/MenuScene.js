@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { RetroMusic } from '../utils/RetroMusic.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -12,6 +13,11 @@ export class MenuScene extends Phaser.Scene {
   create() {
     this.gameWidth = this.cameras.main.width;
     this.gameHeight = this.cameras.main.height;
+
+    // Initialize music system
+    this.music = new RetroMusic();
+    this.music.init();
+    this.musicEnabled = localStorage.getItem('cosmicRunnerMusic') !== 'false'; // Default to true
 
     // Background
     this.cameras.main.setBackgroundColor('#0a0e27');
@@ -72,6 +78,48 @@ export class MenuScene extends Phaser.Scene {
     });
     shieldsText.setOrigin(0.5);
     shieldsText.setDepth(10);
+
+    // Music toggle button
+    const musicBg = this.add.rectangle(this.gameWidth - 250, 40, 80, 45, 0xff00ff);
+    musicBg.setAlpha(0.1);
+    musicBg.setStrokeStyle(2, 0xff00ff);
+    musicBg.setDepth(5);
+    musicBg.setInteractive({ useHandCursor: true });
+
+    const musicText = this.add.text(this.gameWidth - 250, 40, this.musicEnabled ? '🔊 ON' : '🔇 OFF', {
+      fontSize: '14px',
+      fill: '#ff00ff',
+      fontStyle: 'bold',
+      stroke: '#000000',
+      strokeThickness: 2
+    });
+    musicText.setOrigin(0.5);
+    musicText.setDepth(10);
+
+    const toggleMusic = () => {
+      this.musicEnabled = !this.musicEnabled;
+      localStorage.setItem('cosmicRunnerMusic', this.musicEnabled.toString());
+      musicText.setText(this.musicEnabled ? '🔊 ON' : '🔇 OFF');
+      
+      if (this.musicEnabled) {
+        this.music.resume();
+        this.music.play();
+      } else {
+        this.music.pause();
+      }
+    };
+
+    musicBg.on('pointerdown', toggleMusic);
+    musicText.on('pointerdown', toggleMusic);
+
+    musicBg.on('pointerover', () => musicBg.setScale(1.05));
+    musicBg.on('pointerout', () => musicBg.setScale(1));
+
+    // Start music if enabled
+    if (this.musicEnabled) {
+      this.music.resume();
+      this.music.play();
+    }
 
     // ===== CONTENT AREA =====
     const contentY = 130;
@@ -244,7 +292,7 @@ export class MenuScene extends Phaser.Scene {
     }
 
     // SHIELDS (hidden by default)
-    const shieldCost = 100;
+    const shieldCost = 20;
     const shieldX = this.gameWidth / 2;
     const shieldY = contentY + 380;
 

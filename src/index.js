@@ -4,8 +4,8 @@ import { MenuScene } from './scenes/MenuScene';
 
 const config = {
   type: Phaser.AUTO,
-  width: 800,
-  height: 600,
+  width: window.innerWidth,
+  height: window.innerHeight,
   parent: 'game-container',
   physics: {
     default: 'arcade',
@@ -15,19 +15,16 @@ const config = {
   },
   scene: [MenuScene, GameScene],
   scale: {
-    mode: Phaser.Scale.FIT,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     expandParent: true,
-    fullscreenTarget: 'game-container',
-    min: {
-      width: 320,
-      height: 240
-    },
-    max: {
-      width: 1600,
-      height: 1200
-    }
+    fullscreenTarget: 'game-container'
   }
 };
 
 const game = new Phaser.Game(config);
+
+// Handle window resize
+window.addEventListener('resize', () => {
+  game.scale.resize(window.innerWidth, window.innerHeight);
+});
